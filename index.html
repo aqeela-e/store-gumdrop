@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUMDROP | Radical Pop-Art Store</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Mega:wght@300;400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['"Lexend Mega"', 'sans-serif'],
+                        'mono': ['"Space Mono"', 'monospace'],
+                    },
+                    colors: {
+                        'neo-yellow': '#FFDE59',
+                        'neo-purple': '#CBC3E3',
+                        'neo-blue': '#7EC8E3',
+                        'neo-pink': '#FF99C8',
+                        'neo-black': '#050505',
+                        'neo-white': '#FAFAFA',
+                    },
+                    boxShadow: {
+                        'hard': '5px 5px 0px 0px rgba(5,5,5,1)',
+                        'hard-sm': '3px 3px 0px 0px rgba(5,5,5,1)',
+                        'hard-lg': '10px 10px 0px 0px rgba(5,5,5,1)',
+                        'hard-hover': '8px 8px 0px 0px rgba(5,5,5,1)',
+                    },
+                    translate: {
+                        'hard': '5px',
+                        'hard-lg': '10px',
+                    },
+                    animation: {
+                        'marquee': 'marquee 15s linear infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAFAFA;
+            color: #050505;
+            cursor: none; /* Hide default cursor */
+        }
+        
+        html { scroll-behavior: smooth; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 15px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFDE59;
+            border-left: 3px solid #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #050505;
+            border: 3px solid #FFDE59;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF99C8;
+        }
+
+        .brutal-border {
+            border: 3px solid #050505;
+        }
+
+        .brutal-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .brutal-btn:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 8px 8px 0px 0px rgba(5,5,5,1);
+        }
+        .brutal-btn:active {
+            transform: translate(0px, 0px);
+            box-shadow: 0px 0px 0px 0px rgba(5,5,5,1);
+        }
+
+        /* Marquee Container */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border: 2px solid black;
+            border-radius: 50%;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+        }
+        #cursor.hovered {
+            width: 50px;
+            height: 50px;
+            background-color: #FFDE59;
+            mix-blend-mode: normal;
+            border-color: #050505;
+        }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Glitch Effect Text */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 #FF00C1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 #00FFF9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(12px, 9999px, 86px, 0); }
+            5% { clip: rect(65px, 9999px, 2px, 0); }
+            100% { clip: rect(54px, 9999px, 12px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(2px, 9999px, 12px, 0); }
+            5% { clip: rect(85px, 9999px, 4px, 0); }
+            100% { clip: rect(12px, 9999px, 64px, 0); }
+        }
+        
+        /* Lookbook Horizontal Scroll */
+        .lookbook-wrapper {
+            overflow-x: auto;
+            display: flex;
+            gap: 2rem;
+            padding-bottom: 2rem;
+            scrollbar-width: none; /* Firefox */
+        }
+        .lookbook-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="font-mono bg-neo-white text-neo-black overflow-x-hidden selection:bg-neo-black selection:text-neo-yellow relative">
+
+    <!-- Noise Texture -->
+    <div class="noise-overlay"></div>
+    
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-neo-yellow border-l-4 border-neo-black z-[60] transform translate-x-full transition-transform duration-300 shadow-hard-lg flex flex-col">
+        <div class="p-6 border-b-4 border-neo-black flex justify-between items-center bg-neo-white">
+            <h2 class="font-display font-black text-3xl">YOUR HAUL</h2>
+            <button id="close-cart" class="text-3xl hover:rotate-90 transition-transform duration-300"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Items injected here via JS -->
+            <p class="text-center font-bold mt-10 text-neo-black/50">CART IS EMPTY...</p>
+        </div>
+        <div class="p-6 border-t-4 border-neo-black bg-white">
+            <div class="flex justify-between font-display font-black text-2xl mb-4">
+                <span>TOTAL</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="w-full brutal-btn bg-neo-black text-white py-4 font-bold text-xl uppercase hover:bg-neo-pink">
+                CHECKOUT NOW
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-neo-white border-b-4 border-neo-black transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-stretch h-20">
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden flex items-center px-4 border-r-4 border-neo-black hover:bg-neo-pink cursor-pointer" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars text-2xl"></i>
+            </div>
+
+            <div class="flex items-center px-6 border-r-4 border-neo-black bg-neo-yellow cursor-pointer">
+                <span class="font-display font-black text-2xl tracking-tighter glitch-text" data-text="GUMDROP.">GUM<span class="text-white text-stroke">DROP</span>.</span>
+            </div>
+            
+            <div class="hidden md:flex flex-1 items-center justify-center gap-8 text-sm font-bold uppercase tracking-wide">
+                <a href="#featured" class="hover:bg-neo-black hover:text-white px-4 py-2 transition-colors nav-link">Shop</a>
+                <a href="#lookbook" class="hover:bg-neo-black hover:text-white px-4 py-2 transition-colors nav-link">Collections</a>
+                <a href="#about" class="hover:bg-neo-black hover:text-white px-4 py-2 transition-colors nav-link">About</a>
+            </div>
+
+            <div class="flex items-center gap-0">
+                <div id="cart-btn" class="h-full flex items-center px-6 border-l-4 border-neo-black hover:bg-neo-pink cursor-pointer transition-colors relative">
+                    <span class="font-bold">CART (<span id="cart-count">0</span>)</span>
+                </div>
+                <div class="hidden md:flex h-full items-center px-6 border-l-4 border-neo-black bg-neo-black text-white hover:bg-white hover:text-black cursor-pointer transition-colors">
+                    <span class="font-bold">LOGIN</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-b-4 border-neo-black absolute w-full">
+            <a href="#featured" class="block px-6 py-4 border-b-2 border-neo-black font-bold hover:bg-neo-yellow">SHOP</a>
+            <a href="#lookbook" class="block px-6 py-4 border-b-2 border-neo-black font-bold hover:bg-neo-blue">COLLECTIONS</a>
+            <a href="#about" class="block px-6 py-4 border-b-2 border-neo-black font-bold hover:bg-neo-pink">ABOUT</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-20 min-h-screen flex flex-col justify-between overflow-hidden" id="hero">
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-7 p-8 lg:p-16 flex flex-col justify-center border-b-4 lg:border-b-0 lg:border-r-4 border-neo-black bg-white relative overflow-hidden gsap-hero-left">
+                <!-- Decorative animated shapes -->
+                <div class="absolute top-10 right-10 w-32 h-32 bg-neo-blue rounded-full border-4 border-neo-black mix-blend-multiply opacity-50 animate-float"></div>
+                <div class="absolute bottom-20 left-10 w-24 h-24 bg-neo-pink rotate-45 border-4 border-neo-black mix-blend-multiply opacity-50 animate-float" style="animation-delay: 1s;"></div>
+
+                <div class="relative z-10">
+                    <div class="inline-block px-4 py-2 bg-neo-black text-white font-bold mb-6 transform -rotate-2 border-2 border-transparent hover:border-neo-black hover:bg-white hover:text-neo-black transition-colors shadow-hard-sm cursor-pointer">
+                        NEW COLLECTION 2025
+                    </div>
+                    <h1 class="font-display font-black text-6xl lg:text-8xl leading-none mb-8 uppercase gsap-text">
+                        Not Your <br>
+                        Average <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-neo-pink to-neo-blue" style="-webkit-text-stroke: 4px #050505;">Candy.</span>
+                    </h1>
+                    <p class="text-lg mb-10 max-w-md font-bold leading-relaxed bg-neo-yellow p-4 border-4 border-neo-black shadow-hard-sm transform rotate-1 gsap-text">
+                        Streetwear aesthetic meets everyday objects. Bold colors, zero apologies, and 100% radical design.
+                    </p>
+                    <div class="flex gap-4 gsap-btn">
+                        <button onclick="document.getElementById('featured').scrollIntoView()" class="brutal-btn px-8 py-4 bg-neo-blue border-4 border-neo-black font-display font-bold text-xl uppercase shadow-hard">
+                            Shop Now
+                        </button>
+                        <button onclick="document.getElementById('lookbook').scrollIntoView()" class="px-8 py-4 bg-transparent border-4 border-neo-black font-bold text-xl hover:bg-neo-black hover:text-white transition-colors">
+                            Lookbook
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-neo-purple border-b-4 border-neo-black relative flex items-center justify-center p-10 overflow-hidden gsap-hero-right">
+                <div class="absolute inset-0" style="background-image: radial-gradient(#050505 2px, transparent 2px); background-size: 20px 20px; opacity: 0.1;"></div>
+                
+                <div class="relative w-full max-w-sm aspect-[3/4]">
+                    <div class="absolute inset-0 bg-neo-yellow border-4 border-neo-black transform translate-x-4 translate-y-4 shadow-hard"></div>
+                    <div class="absolute inset-0 bg-white border-4 border-neo-black flex flex-col items-center justify-center p-8 text-center shadow-hard hover:translate-x-1 hover:translate-y-1 hover:shadow-hard-sm transition-all duration-300 group">
+                        <div class="w-full h-2/3 bg-neo-black mb-6 flex items-center justify-center overflow-hidden border-2 border-neo-black">
+                            <img src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?q=80&w=2070&auto=format&fit=crop" alt="Abstract Pop Art" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 grayscale hover:grayscale-0">
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-2">THE 'POP' HOODIE</h3>
+                        <p class="font-mono text-sm mb-4">Limited Edition / 050 Units</p>
+                        <div class="text-3xl font-black">$89.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="h-16 bg-neo-black text-neo-white border-b-4 border-neo-black flex items-center overflow-hidden border-t-4">
+            <div class="marquee-container w-full">
+                <div class="inline-block animate-marquee pl-full">
+                    <span class="font-display font-bold text-3xl mx-8">★ FREE SHIPPING WORLDWIDE</span>
+                    <span class="font-display font-bold text-3xl mx-8 text-neo-yellow">★ NEW DROP EVERY FRIDAY</span>
+                    <span class="font-display font-bold text-3xl mx-8">★ 100% ORGANIC COTTON</span>
+                    <span class="font-display font-bold text-3xl mx-8 text-neo-pink">★ NO BORING DESIGNS</span>
+                    <span class="font-display font-bold text-3xl mx-8">★ FREE SHIPPING WORLDWIDE</span>
+                    <span class="font-display font-bold text-3xl mx-8 text-neo-yellow">★ NEW DROP EVERY FRIDAY</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COUNTDOWN SECTION -->
+    <section class="py-12 bg-neo-blue border-b-4 border-neo-black">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div>
+                <h2 class="font-display font-black text-4xl md:text-5xl uppercase">Next Drop In:</h2>
+                <p class="font-bold mt-2">CYBERPUNK COLLECTION VOL. 3</p>
+            </div>
+            <div class="flex gap-4 text-center font-mono">
+                <div class="bg-white p-4 border-4 border-neo-black shadow-hard-sm min-w-[80px]">
+                    <div id="days" class="text-4xl font-black">00</div>
+                    <div class="text-xs font-bold uppercase">Days</div>
+                </div>
+                <div class="bg-white p-4 border-4 border-neo-black shadow-hard-sm min-w-[80px]">
+                    <div id="hours" class="text-4xl font-black">00</div>
+                    <div class="text-xs font-bold uppercase">Hours</div>
+                </div>
+                <div class="bg-white p-4 border-4 border-neo-black shadow-hard-sm min-w-[80px]">
+                    <div id="minutes" class="text-4xl font-black">00</div>
+                    <div class="text-xs font-bold uppercase">Mins</div>
+                </div>
+                <div class="bg-neo-yellow p-4 border-4 border-neo-black shadow-hard-sm min-w-[80px] animate-pulse">
+                    <div id="seconds" class="text-4xl font-black">00</div>
+                    <div class="text-xs font-bold uppercase">Secs</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="grid grid-cols-1 md:grid-cols-3 border-b-4 border-neo-black" id="about">
+        <div class="p-12 border-b-4 md:border-b-0 md:border-r-4 border-neo-black bg-white hover:bg-neo-yellow transition-colors group gsap-feature">
+            <div class="w-16 h-16 bg-neo-black text-white flex items-center justify-center font-display text-3xl font-bold mb-6 border-4 border-transparent group-hover:bg-white group-hover:text-black group-hover:border-neo-black shadow-hard-sm">01</div>
+            <h3 class="font-display font-bold text-2xl mb-4">LOUD DESIGN</h3>
+            <p class="font-bold text-sm leading-relaxed">We don't do subtle. We don't do minimal. We create items that scream for attention in a quiet world.</p>
+        </div>
+        <div class="p-12 border-b-4 md:border-b-0 md:border-r-4 border-neo-black bg-white hover:bg-neo-pink transition-colors group gsap-feature">
+            <div class="w-16 h-16 bg-neo-black text-white flex items-center justify-center font-display text-3xl font-bold mb-6 border-4 border-transparent group-hover:bg-white group-hover:text-black group-hover:border-neo-black shadow-hard-sm">02</div>
+            <h3 class="font-display font-bold text-2xl mb-4">ETHICAL STUFF</h3>
+            <p class="font-bold text-sm leading-relaxed">Made locally. Fair wages. No sweatshops. We care about the humans who make our crazy ideas reality.</p>
+        </div>
+        <div class="p-12 bg-white hover:bg-neo-blue transition-colors group gsap-feature">
+            <div class="w-16 h-16 bg-neo-black text-white flex items-center justify-center font-display text-3xl font-bold mb-6 border-4 border-transparent group-hover:bg-white group-hover:text-black group-hover:border-neo-black shadow-hard-sm">03</div>
+            <h3 class="font-display font-bold text-2xl mb-4">LIFETIME CLUB</h3>
+            <p class="font-bold text-sm leading-relaxed">Buy once, join forever. Get access to secret parties, exclusive drops, and our discord server.</p>
+        </div>
+    </section>
+
+    <!-- LOOKBOOK SECTION (NEW) -->
+    <section class="py-16 bg-neo-white border-b-4 border-neo-black relative overflow-hidden" id="lookbook">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-neo-yellow rounded-bl-full border-4 border-neo-black -z-0"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10 mb-10 flex justify-between items-end">
+            <div>
+                <h2 class="font-display font-black text-5xl md:text-7xl uppercase" style="-webkit-text-stroke: 2px black; color: transparent;">THE<br>LOOKBOOK</h2>
+            </div>
+            <div class="hidden md:block">
+                <div class="flex gap-2">
+                    <button id="scroll-left" class="w-12 h-12 border-4 border-neo-black bg-white flex items-center justify-center hover:bg-neo-black hover:text-white transition-colors"><i class="fas fa-arrow-left"></i></button>
+                    <button id="scroll-right" class="w-12 h-12 border-4 border-neo-black bg-white flex items-center justify-center hover:bg-neo-black hover:text-white transition-colors"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lookbook-wrapper px-6 max-w-[100vw]">
+            <!-- Item 1 -->
+            <div class="min-w-[300px] md:min-w-[400px] relative group cursor-pointer">
+                <div class="aspect-[3/4] overflow-hidden border-4 border-neo-black shadow-hard-sm">
+                    <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <div class="absolute bottom-4 left-4 bg-white px-4 py-2 border-4 border-neo-black font-bold shadow-hard-sm">
+                    <span class="block text-neo-pink">SUMMER '25</span>
+                    STREET VIBES
+                </div>
+            </div>
+            <!-- Item 2 -->
+            <div class="min-w-[300px] md:min-w-[400px] relative group cursor-pointer">
+                <div class="aspect-[3/4] overflow-hidden border-4 border-neo-black shadow-hard-sm">
+                    <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1974&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <div class="absolute bottom-4 left-4 bg-white px-4 py-2 border-4 border-neo-black font-bold shadow-hard-sm">
+                    <span class="block text-neo-blue">ACCESSORIES</span>
+                    TECH WEAR
+                </div>
+            </div>
+            <!-- Item 3 -->
+            <div class="min-w-[300px] md:min-w-[400px] relative group cursor-pointer">
+                <div class="aspect-[3/4] overflow-hidden border-4 border-neo-black shadow-hard-sm">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <div class="absolute bottom-4 left-4 bg-white px-4 py-2 border-4 border-neo-black font-bold shadow-hard-sm">
+                    <span class="block text-neo-yellow">FRESH CUTS</span>
+                    THE MODEL
+                </div>
+            </div>
+            <!-- Item 4 -->
+            <div class="min-w-[300px] md:min-w-[400px] relative group cursor-pointer">
+                <div class="aspect-[3/4] overflow-hidden border-4 border-neo-black shadow-hard-sm bg-neo-purple flex items-center justify-center">
+                    <h3 class="font-display font-black text-5xl text-center px-4">JOIN THE<br>MOVEMENT</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="p-8 lg:p-16 bg-neo-white" id="featured">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 gsap-header">
+                <h2 class="font-display font-black text-5xl lg:text-6xl uppercase" style="-webkit-text-stroke: 2px black; color: transparent;">Featured<br><span class="text-neo-black" style="-webkit-text-stroke: 0;">Items</span></h2>
+                <a href="#" class="font-bold text-xl underline decoration-4 underline-offset-4 decoration-neo-pink hover:bg-neo-black hover:text-white px-2 transition-all">VIEW ALL PRODUCTS -></a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Product 1 -->
+                <div class="group relative gsap-product">
+                    <div class="absolute inset-0 bg-neo-black transform translate-x-2 translate-y-2 transition-transform duration-200 group-hover:translate-x-4 group-hover:translate-y-4"></div>
+                    <div class="relative bg-white border-4 border-neo-black p-4 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1">
+                        <div class="aspect-square bg-gray-100 border-2 border-neo-black mb-4 overflow-hidden relative">
+                            <div class="absolute top-2 left-2 bg-neo-pink border-2 border-neo-black px-2 py-1 text-xs font-bold z-10">HOT</div>
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2070&auto=format&fit=crop" alt="Product" class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg leading-tight">ACID WASH <br>SNEAKERS</h3>
+                            <span class="bg-neo-yellow px-2 py-1 font-bold text-xs border-2 border-neo-black">$120</span>
+                        </div>
+                        <button onclick="addToCart('ACID WASH SNEAKERS', 120)" class="w-full py-2 bg-neo-black text-white font-bold hover:bg-neo-blue hover:text-black border-2 border-transparent hover:border-neo-black transition-colors add-to-cart-btn">ADD TO CART</button>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="group relative mt-0 lg:mt-12 gsap-product">
+                    <div class="absolute inset-0 bg-neo-black transform translate-x-2 translate-y-2 transition-transform duration-200 group-hover:translate-x-4 group-hover:translate-y-4"></div>
+                    <div class="relative bg-white border-4 border-neo-black p-4 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1">
+                        <div class="aspect-square bg-gray-100 border-2 border-neo-black mb-4 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1964&auto=format&fit=crop" alt="Product" class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg leading-tight">GRAPHIC <br>TEE V2</h3>
+                            <span class="bg-neo-pink px-2 py-1 font-bold text-xs border-2 border-neo-black">$45</span>
+                        </div>
+                        <button onclick="addToCart('GRAPHIC TEE V2', 45)" class="w-full py-2 bg-neo-black text-white font-bold hover:bg-neo-blue hover:text-black border-2 border-transparent hover:border-neo-black transition-colors add-to-cart-btn">ADD TO CART</button>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="group relative gsap-product">
+                    <div class="absolute inset-0 bg-neo-black transform translate-x-2 translate-y-2 transition-transform duration-200 group-hover:translate-x-4 group-hover:translate-y-4"></div>
+                    <div class="relative bg-white border-4 border-neo-black p-4 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1">
+                        <div class="aspect-square bg-gray-100 border-2 border-neo-black mb-4 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=1996&auto=format&fit=crop" alt="Product" class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg leading-tight">VANS X <br>GUMDROP</h3>
+                            <span class="bg-neo-blue px-2 py-1 font-bold text-xs border-2 border-neo-black">$95</span>
+                        </div>
+                        <button onclick="addToCart('VANS X GUMDROP', 95)" class="w-full py-2 bg-neo-black text-white font-bold hover:bg-neo-blue hover:text-black border-2 border-transparent hover:border-neo-black transition-colors add-to-cart-btn">ADD TO CART</button>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="group relative mt-0 lg:mt-12 gsap-product">
+                    <div class="absolute inset-0 bg-neo-black transform translate-x-2 translate-y-2 transition-transform duration-200 group-hover:translate-x-4 group-hover:translate-y-4"></div>
+                    <div class="relative bg-white border-4 border-neo-black p-4 transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1">
+                        <div class="aspect-square bg-gray-100 border-2 border-neo-black mb-4 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1935&auto=format&fit=crop" alt="Product" class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg leading-tight">TOTE BAG <br>CANVAS</h3>
+                            <span class="bg-neo-purple px-2 py-1 font-bold text-xs border-2 border-neo-black">$30</span>
+                        </div>
+                        <button onclick="addToCart('TOTE BAG CANVAS', 30)" class="w-full py-2 bg-neo-black text-white font-bold hover:bg-neo-blue hover:text-black border-2 border-transparent hover:border-neo-black transition-colors add-to-cart-btn">ADD TO CART</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS (NEW) -->
+    <section class="bg-neo-black text-white py-16 border-b-4 border-neo-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="font-display font-black text-4xl mb-12 text-neo-yellow uppercase text-center">Raving Lunatics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-white text-neo-black p-6 border-4 border-neo-black shadow-hard hover:translate-x-[-5px] hover:translate-y-[-5px] hover:shadow-hard-lg transition-all duration-300">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-neo-pink border-2 border-neo-black rounded-full"></div>
+                        <div>
+                            <div class="font-bold">SARAH J.</div>
+                            <div class="text-xs text-gray-500">@sarahvibes</div>
+                        </div>
+                    </div>
+                    <p class="font-bold">"I wore the hoodie to a funeral and got complimented. That's how loud this design is. Zero regrets."</p>
+                    <div class="mt-4 text-neo-black/50 font-bold text-xl">★★★★★</div>
+                </div>
+                <!-- Review 2 -->
+                <div class="bg-neo-blue text-neo-black p-6 border-4 border-neo-black shadow-hard hover:translate-x-[-5px] hover:translate-y-[-5px] hover:shadow-hard-lg transition-all duration-300">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-neo-yellow border-2 border-neo-black rounded-full"></div>
+                        <div>
+                            <div class="font-bold">MIKE D.</div>
+                            <div class="text-xs text-gray-500">@mike_destroy</div>
+                        </div>
+                    </div>
+                    <p class="font-bold">"Quality is insane. The material is thick, the print doesn't crack. Finally a brand that doesn't suck."</p>
+                    <div class="mt-4 text-neo-black/50 font-bold text-xl">★★★★★</div>
+                </div>
+                <!-- Review 3 -->
+                <div class="bg-neo-yellow text-neo-black p-6 border-4 border-neo-black shadow-hard hover:translate-x-[-5px] hover:translate-y-[-5px] hover:shadow-hard-lg transition-all duration-300">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-neo-purple border-2 border-neo-black rounded-full"></div>
+                        <div>
+                            <div class="font-bold">ALEX R.</div>
+                            <div class="text-xs text-gray-500">@rad_alex</div>
+                        </div>
+                    </div>
+                    <p class="font-bold">"Shipping was faster than my ex moving on. Love the brutalist packaging too."</p>
+                    <div class="mt-4 text-neo-black/50 font-bold text-xl">★★★★★</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-neo-white text-neo-black border-t-4 border-neo-black pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <div class="lg:col-span-2">
+                    <h2 class="font-display font-black text-5xl mb-6 text-neo-black">STAY WEIRD.</h2>
+                    <p class="font-mono text-sm max-w-md mb-8">
+                        Join our newsletter to get updates on new drops. We promise not to spam you with boring corporate emails. We only send the good stuff.
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="YOUR@EMAIL.COM" class="bg-white text-black font-bold p-4 border-4 border-neo-black focus:border-neo-yellow focus:outline-none w-full max-w-xs">
+                        <button class="bg-neo-blue text-black font-bold px-6 py-4 border-4 border-neo-black hover:bg-neo-yellow hover:border-neo-black hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-hard transition-all">SUBMIT</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-display font-bold text-xl mb-6 text-neo-black">SITEMAP</h4>
+                    <ul class="space-y-4 font-bold text-sm">
+                        <li><a href="#" class="hover:text-neo-pink hover:underline decoration-4">HOME</a></li>
+                        <li><a href="#" class="hover:text-neo-pink hover:underline decoration-4">SHOP ALL</a></li>
+                        <li><a href="#" class="hover:text-neo-pink hover:underline decoration-4">COLLECTIONS</a></li>
+                        <li><a href="#" class="hover:text-neo-pink hover:underline decoration-4">ABOUT US</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-xl mb-6 text-neo-black">SOCIALS</h4>
+                    <ul class="space-y-4 font-bold text-sm">
+                        <li><a href="#" class="hover:text-neo-blue hover:underline decoration-4">INSTAGRAM ↗</a></li>
+                        <li><a href="#" class="hover:text-neo-blue hover:underline decoration-4">TIKTOK ↗</a></li>
+                        <li><a href="#" class="hover:text-neo-blue hover:underline decoration-4">TWITTER ↗</a></li>
+                        <li><a href="#" class="hover:text-neo-blue hover:underline decoration-4">DISCORD ↗</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t-4 border-neo-black pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="font-mono text-xs">© 2025 GUMDROP STUDIOS. ALL RIGHTS RESERVED.</p>
+                <p class="font-mono text-xs">DESIGNED TO BE LOUD.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- Custom Cursor Logic ---
+        const cursor = document.getElementById('cursor');
+        const links = document.querySelectorAll('a, button, .cursor-pointer');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        links.forEach(link => {
+            link.addEventListener('mouseenter', () => {
+                cursor.classList.add('hovered');
+            });
+            link.addEventListener('mouseleave', () => {
+                cursor.classList.remove('hovered');
+            });
+        });
+
+        // --- Cart Logic ---
+        let cart = [];
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCountEl = document.getElementById('cart-count');
+        const cartTotalEl = document.getElementById('cart-total');
+        const cartBtn = document.getElementById('cart-btn');
+        const closeCartBtn = document.getElementById('close-cart');
+
+        function toggleCart() {
+            const isOpen = !cartSidebar.classList.contains('translate-x-full');
+            if (isOpen) {
+                cartSidebar.classList.add('translate-x-full');
+            } else {
+                cartSidebar.classList.remove('translate-x-full');
+            }
+        }
+
+        cartBtn.addEventListener('click', toggleCart);
+        closeCartBtn.addEventListener('click', toggleCart);
+
+        function addToCart(title, price) {
+            cart.push({ title, price });
+            updateCartUI();
+            
+            // Open cart automatically on add
+            cartSidebar.classList.remove('translate-x-full');
+        }
+
+        function updateCartUI() {
+            cartCountEl.textContent = cart.length;
+            
+            // Calculate Total
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cartTotalEl.textContent = '$' + total.toFixed(2);
+
+            // Render Items
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-center font-bold mt-10 text-neo-black/50">CART IS EMPTY...</p>';
+            } else {
+                cartItemsContainer.innerHTML = cart.map((item, index) => `
+                    <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-2">
+                        <div>
+                            <h4 class="font-bold text-sm">${item.title}</h4>
+                            <span class="text-xs font-mono">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-black font-bold px-2">X</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // --- Mobile Menu ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- Lookbook Scroll ---
+        const scrollContainer = document.querySelector('.lookbook-wrapper');
+        document.getElementById('scroll-left').addEventListener('click', () => {
+            scrollContainer.scrollBy({ left: -300, behavior: 'smooth' });
+        });
+        document.getElementById('scroll-right').addEventListener('click', () => {
+            scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+        });
+
+        // --- GSAP Animations ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Animation
+        gsap.from(".gsap-hero-left", {
+            duration: 1,
+            x: -100,
+            opacity: 0,
+            ease: "power4.out",
+            delay: 0.2
+        });
+        gsap.from(".gsap-hero-right", {
+            duration: 1,
+            x: 100,
+            opacity: 0,
+            ease: "power4.out",
+            delay: 0.4
+        });
+        gsap.from(".gsap-text", {
+            duration: 0.8,
+            y: 50,
+            opacity: 0,
+            stagger: 0.2,
+            delay: 0.6,
+            ease: "back.out(1.7)"
+        });
+        gsap.from(".gsap-btn", {
+            duration: 0.5,
+            scale: 0,
+            opacity: 0,
+            delay: 1,
+            ease: "elastic.out(1, 0.3)"
+        });
+
+        // Features Animation on Scroll
+        gsap.from(".gsap-feature", {
+            scrollTrigger: {
+                trigger: "#about",
+                start: "top 80%",
+            },
+            y: 100,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+
+        // Products Animation on Scroll
+        gsap.from(".gsap-product", {
+            scrollTrigger: {
+                trigger: "#featured",
+                start: "top 75%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: "power2.out"
+        });
+
+        // Header Animation on Scroll
+        gsap.from(".gsap-header", {
+            scrollTrigger: {
+                trigger: "#featured",
+                start: "top 90%",
+            },
+            x: -50,
+            opacity: 0,
+            duration: 1
+        });
+
+        // --- Countdown Timer Logic ---
+        const countdownDate = new Date().getTime() + (3 * 24 * 60 * 60 * 1000); // 3 days from now
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = countdownDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = String(days).padStart(2, '0');
+            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+        }, 1000);
+
+    </script>
+</body>
+</html>
